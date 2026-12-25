@@ -24,7 +24,7 @@ textarea{resize:vertical;line-height:1.5}label{font-weight:600}.row{display:flex
 <style>
 main{display:grid;min-height:100vh;align-content:start}
 #stage{background:var(--red);color:#fff;position:relative;overflow:hidden}
-#stage h1{position:absolute;z-index:2;left:16px;top:14px;font-size:clamp(20px,5vw,44px);max-width:6.6em}
+#stage h1{position:absolute;z-index:2;left:16px;top:14px;font-size:clamp(18px,4.4vw,38px);width:max-content;max-width:7.6em;background:var(--deep);color:var(--gold);border:2px solid var(--gold);border-radius:6px;padding:8px 11px}
 #scene{display:block;width:100%;height:min(70vw,38vh);min-height:250px}
 #say{position:absolute;z-index:2;right:12px;top:14px;max-width:46%;background:#fff;color:var(--ink);border-radius:14px 14px 2px 14px;padding:8px 12px;font-size:14px;line-height:1.3;font-weight:600}
 #hang{position:absolute;inset:0;z-index:3;display:grid;place-items:center;background:#8d0a20cc}
@@ -360,6 +360,7 @@ $('on').value=S.own.n;$('ob').value=S.own.b;$('vow').value=S.vow.join('\n');$('p
 const h=/^#wed-([a-z]{4})$/.exec(location.hash);if(h&&h[1]!=S.code){S.mode='live';S.code=h[1];S.role='b';S.step=0;fresh()}
 if(WEB)$('how').textContent='Your friend only needs the link. Names, vows and poems travel between your two browsers through PeerJS and are not stored.';
 paint();say(S.role=='b'?"You're invited to a merge.":"Two agents, one context window.");if(live())connect()};
+const fit=()=>{const e=$('scene');e.setAttribute('preserveAspectRatio','xMidYMax '+(e.clientWidth/e.clientHeight>1.25?'meet':'slice'))};fit();addEventListener('resize',fit);
 addEventListener('hashchange',()=>{const h=/^#wed-([a-z]{4})$/.exec(location.hash);if(h&&h[1]!=S.code&&!C){S.step=0;enter(h[1],'b')}});
 const h=self.claude?.hot;h?.snapshot?.(()=>S);h?.ready?h.ready(boot):boot(h?.data);
 }
