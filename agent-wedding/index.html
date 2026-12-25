@@ -291,18 +291,23 @@ if(S.step==3&&!c){S.step=2;me.rdy=false;push()}}
 if(!C){ready();if(!C&&!document.activeElement?.closest?.('.pick,.sw'))paint()}};
 const ready=()=>{if(live()&&S.role=='a'&&me.rdy&&mate()?.p.rdy&&!C&&S.step==2)start()};
 const WEB=!self.claude?.use,LINK=WEB?location.href.split('#')[0]:URL0;
-/* outside Claude the two browsers talk directly over WebRTC (PeerJS). First one in relays for the rest. */
-const webRoom={async join(name){if(!self.Peer)await new Promise((y,n)=>{const e=document.createElement('script');e.src='peerjs.min.js';e.onload=y;e.onerror=n;document.head.append(e)});
-const id='agent-wedding-'+name,my=Math.random().toString(36).slice(2),ps=Object.create(null),cs=new Map,opt=self.PEERCFG||{};ps[my]={peer:my,sameTab:true,presence:{}};let hub=false,up=null,P=null,cb=null,dead=false,timer=0;
-const snap=()=>Object.values(ps),fire=()=>cb&&setTimeout(()=>cb&&cb()),send=(o,not)=>{if(hub)cs.forEach((_,c)=>c!=not&&c.open&&c.send(o));else if(up?.open)up.send(o)};
-const got=(d,c)=>{if(!d||typeof d!='object')return;if(typeof d.bye=='string'){if(d.bye!=my)delete ps[d.bye]}else if(typeof d.peer=='string'&&d.peer!=my&&d.presence&&typeof d.presence=='object'&&JSON.stringify(d).length<9000){if(!ps[d.peer]&&snap().length>30)return;ps[d.peer]={peer:d.peer,sameTab:false,presence:d.presence};if(hub)cs.set(c,d.peer)}else return;if(hub)send(d,c);fire()};
-addEventListener('pagehide',()=>P?.destroy());
-return new Promise((res,rej)=>{let ok=false;const api={peers:snap,onPeers:f=>{cb=f;fire();return()=>cb=null},presence:async p=>{ps[my]={...ps[my],presence:{...ps[my].presence,...p}};send({peer:my,presence:ps[my].presence});fire()},leave:async()=>{dead=true;cb=null;clearTimeout(timer);P?.destroy()}};
-const up1=()=>{clearTimeout(timer);if(!ok){ok=true;res(api)}fire()},again=()=>{if(dead)return;clearTimeout(timer);const q=P;P=null;q?.destroy();up=null;hub=false;cs.clear();for(const k in ps)if(k!=my)delete ps[k];fire();timer=setTimeout(go,1200)};
-const go=()=>{if(dead)return;const p=P=new Peer(id,opt);
-p.on('open',()=>{hub=true;up1()});p.on('connection',c=>{c.on('open',()=>{cs.set(c,'');snap().forEach(x=>c.send({peer:x.peer,presence:x.presence}))});c.on('data',d=>got(d,c));c.on('close',()=>{const x=cs.get(c);cs.delete(c);if(x){delete ps[x];send({bye:x});fire()}})});
-p.on('disconnected',()=>{if(P==p&&!dead&&!p.destroyed)setTimeout(()=>P==p&&!p.destroyed&&p.disconnected&&p.reconnect(),1500)});
-p.on('error',e=>{if(P!=p)return;if(e.type!='unavailable-id')return ok||e.type=='webrtc'?again():(dead=true,p.destroy(),rej(e));p.destroy();const q=P=new Peer(opt);q.on('open',()=>{timer=setTimeout(()=>P==q&&again(),7000);up=q.connect(id,{reliable:true});up.on('open',()=>{up1();send({peer:my,presence:ps[my].presence})});up.on('data',d=>got(d));up.on('close',()=>P==q&&again())});q.on('error',()=>P==q&&again())})};go()})}};
+/* outside Claude, pages in one wedding share small state messages over two public relays (MQTT on secure WebSockets).
+   Every message carries the sender's whole state and a counter, so lost, late or doubled messages do no harm. */
+const RELAYS=self.RELAYS||['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt'];
+const webRoom={async join(name){if(!self.mqtt)await new Promise((y,n)=>{const e=document.createElement('script');e.src='mqtt.min.js';e.onload=y;e.onerror=n;document.head.append(e)});
+const base='msunbot-agent-wedding/1/'+name,my=Math.random().toString(36).slice(2,12),ps=new Map([[my,{peer:my,sameTab:true,presence:{}}]]);let n=0,cb=null,wait=0,at=0;
+const snap=()=>[...ps.values()],fire=()=>cb&&setTimeout(()=>cb&&cb()),cs=RELAYS.map(u=>self.mqtt.connect(u,{keepalive:20,reconnectPeriod:2500,connectTimeout:9000,clean:true}));
+const out=o=>{const m=JSON.stringify({peer:my,n:++n,...o});cs.forEach(c=>c.connected&&c.publish(base,m))};
+const tell=()=>{at=Date.now();out({presence:ps.get(my).presence})},soon=()=>{if(!wait)wait=setTimeout(()=>{wait=0;tell()},Math.max(0,180-(Date.now()-at)))};
+const hear=(_,b)=>{let d;try{if(b.length>9000)return;d=JSON.parse(b.toString())}catch{return}
+if(!d||typeof d.peer!='string'||d.peer==my||d.peer.length>20||!(d.n>0))return;const o=ps.get(d.peer);if(o&&d.n<=o.n)return;
+if(d.bye){if(o){ps.delete(d.peer);fire()}return}if(!d.presence||typeof d.presence!='object'||!o&&ps.size>30)return;
+ps.set(d.peer,{peer:d.peer,n:d.n,seen:Date.now(),sameTab:false,presence:d.presence});if(!o)soon();fire()};
+cs.forEach(c=>{c.on('connect',()=>c.subscribe(base,()=>tell()));c.on('message',hear);c.on('error',()=>{})});
+const beat=setInterval(()=>{if(Date.now()-at>4000)tell();for(const[k,p]of ps)if(k!=my&&Date.now()-p.seen>13000){ps.delete(k);fire()}},2000);
+const bye=()=>out({bye:1});addEventListener('pagehide',bye);
+const api={peers:snap,onPeers:f=>{cb=f;fire();return()=>cb=null},presence:async p=>{const o=ps.get(my);ps.set(my,{...o,presence:{...o.presence,...p}});soon();fire()},leave:async()=>{bye();cb=null;clearInterval(beat);clearTimeout(wait);removeEventListener('pagehide',bye);cs.forEach(c=>c.end())}};
+return new Promise((y,no)=>{cs.forEach(c=>c.once('connect',()=>y(api)));setTimeout(()=>{if(!cs.some(c=>c.connected)){api.leave();no()}else y(api)},15000)})}};
 const connect=async()=>{const code=S.code;$('im').textContent='';try{room??=WEB?webRoom:await self.claude.use('room');if(!room)throw 0;const r=await room.join('wed-'+code);if(S.code!=code||!live())return r.leave();rm=r;T=stamp(code);offP=r.onPeers(heard,()=>lost());push();heard()}catch(e){lost()}};
 const lost=()=>{rm=null;peers=[];if(!live())return;S.mode='solo';S.code='';S.role='';if(C||S.step==3){clearInterval(timer);C=null;S.step=1}save();paint();const t=WEB?"The live connection didn't come up. Check your internet and try again, or marry one of ours.":"The live connection isn't available here. Both people need to be signed in to Claude with access to this page. You can still marry one of ours.";$('im').textContent=t;if(S.step!=1)say(t)};
 const leave=()=>{try{offP?.();rm?.leave()}catch{}rm=null;peers=[];me.rdy=false;S.mode='solo';S.code='';S.role='';try{history.replaceState(null,'','#')}catch{}save();paint()};
@@ -358,7 +363,7 @@ catch(e){$('aim').textContent=e?.code=='rate_limited'?'Claude needs a minute. Tr
 const boot=d=>{let l={};try{l=JSON.parse(localStorage.getItem('ttdup2'))||{}}catch{}S={...D,...l,...(d&&d.pm?d:{})};S.own={...D.own,...S.own};if(S.step>2)S.step=2;
 $('on').value=S.own.n;$('ob').value=S.own.b;$('vow').value=S.vow.join('\n');$('pi').value=S.pm.t.join('\n');
 const h=/^#wed-([a-z]{4})$/.exec(location.hash);if(h&&h[1]!=S.code){S.mode='live';S.code=h[1];S.role='b';S.step=0;fresh()}
-if(WEB)$('how').textContent='Your friend only needs the link. Names, vows and poems travel between your two browsers through PeerJS and are not stored.';
+if(WEB)$('how').textContent='Your friend only needs the link. Names, vows and poems pass through a public relay to reach the other phone, so keep real secrets out of them.';
 paint();say(S.role=='b'?"You're invited to a merge.":"Two agents, one context window.");if(live())connect()};
 const fit=()=>{const e=$('scene');e.setAttribute('preserveAspectRatio','xMidYMax '+(e.clientWidth/e.clientHeight>1.25?'meet':'slice'))};fit();addEventListener('resize',fit);
 addEventListener('hashchange',()=>{const h=/^#wed-([a-z]{4})$/.exec(location.hash);if(h&&h[1]!=S.code&&!C){S.step=0;enter(h[1],'b')}});
