@@ -293,7 +293,7 @@ const ready=()=>{if(live()&&S.role=='a'&&me.rdy&&mate()?.p.rdy&&!C&&S.step==2)st
 const WEB=!self.claude?.use,LINK=WEB?location.href.split('#')[0]:URL0;
 /* outside Claude, pages in one wedding share small state messages over public relays (MQTT on secure WebSockets).
    Every message carries the sender's whole state and a counter, so lost, late or doubled messages do no harm. */
-const RELAYS=self.RELAYS||['wss://mqtt.eclipseprojects.io:443/mqtt','wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt'];
+const RELAYS=self.RELAYS||['wss://public:public@public.cloud.shiftr.io:443/','wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt'];
 const webRoom={async join(name){if(!self.mqtt)await new Promise((y,n)=>{const e=document.createElement('script');e.src='mqtt.min.js';e.onload=y;e.onerror=n;document.head.append(e)});
 const base='msunbot-agent-wedding/1/'+name,my=Math.random().toString(36).slice(2,12),ps=new Map([[my,{peer:my,sameTab:true,presence:{}}]]);let n=0,cb=null,wait=0,at=0;
 const snap=()=>[...ps.values()],fire=()=>cb&&setTimeout(()=>cb&&cb()),cs=RELAYS.map(u=>self.mqtt.connect(u,{keepalive:20,reconnectPeriod:2500,connectTimeout:9000,clean:true}));
