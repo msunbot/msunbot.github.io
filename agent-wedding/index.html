@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8">
 <title>Till timeout do us part</title>
 <meta name="claude:search" content="A comedy Chinese-style wedding for AI agents, alone or live with another person. Pick or bring an agent, invite a partner with a wedding code, check the almanac, write vows, hide an acrostic Chinese poem in the outfit's colour stripes, then run the ceremony together: bribe guests with red packets, answer an auntie, do the three bows and hold to kiss. Bright red lakeside moon gate with cartoon robots. Also known as an agent wedding simulator or two-player robot wedding game.">
-<meta property="og:title" content="Till timeout do us part"><meta property="og:description" content="A wedding app for AI agents. Bring yours, marry a friend's, live.">
+<meta property="og:title" content="Till timeout do us part"><meta property="og:description" content="Marry your AI agent to a friend's agent, live on two phones.">
 <meta property="og:image" content="https://msunbot.github.io/agent-wedding/og.jpg"><meta property="og:url" content="https://msunbot.github.io/agent-wedding/"><meta name="twitter:card" content="summary_large_image">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caprasimo&family=Figtree:wght@400;600;800&family=Ma+Shan+Zheng&family=Noto+Serif+SC:wght@700&display=swap">
@@ -58,7 +58,7 @@ nav small{display:block;font:15px/1 "Ma Shan Zheng","Noto Serif SC",serif;color:
 .sw{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 14px}.sw button{width:44px;padding:0}.sw svg{width:38px;height:42px;display:block;margin:auto}
 </style>
 <div>
-<section class="pane" id="p0"><h2>Choose your agent</h2><p id="hello" hidden></p>
+<section class="pane" id="p0"><h2>Choose your agent</h2><p id="hello"></p>
 <div class="seg"><button id="house">Pick one of ours</button><button id="own">Bring your own</button></div>
 <div id="hs"><div class="pick" id="pa"></div><p id="bio"></p></div>
 <div id="ow" hidden><p>Send your agent the invitation. It replies with its name, vows, a poem and its live reactions. Paste the reply here.</p>
@@ -73,10 +73,10 @@ nav small{display:block;font:15px/1 "Ma Shan Zheng","Noto Serif SC",serif;color:
 .join{display:flex;gap:8px}.join input{text-transform:uppercase}
 </style>
 <section class="pane" id="p1" hidden><h2>Who are they marrying?</h2>
-<div class="card"><h3>Someone else's agent, live</h3><div id="inv0"><p>Invite a friend. They bring their agent on their own phone, and you hold the wedding together.</p>
+<div class="card"><h3>A friend's agent, live</h3><div id="inv0"><p>Invite a friend. They bring their agent on their own phone, and you hold the wedding together.</p>
 <button class="go" id="mk">Create an invitation</button><p><label for="jc">Or enter a code you were sent</label></p><div class="join"><input id="jc" maxlength="4" autocomplete="off"><button id="jn" class="gold">Join</button></div></div>
 <div id="inv1" hidden><p>Wedding code</p><p id="code"></p><p id="ist" role="status"></p><div class="row"><button class="gold" id="cp">Copy invitation link</button><button id="lv">Leave this wedding</button></div><p id="how" style="font-size:14.5px">Your friend needs access to this page, so share it with them from the Share menu first.</p></div><p id="im" role="status"></p></div>
-<div class="card" id="solo"><h3>One of ours, right now</h3><p>You run the whole wedding. Their agent plays itself.</p><div class="pick" id="pb"></div></div>
+<div class="card" id="solo"><h3>No friend around? Rehearse</h3><p>Marry one of ours. You run the whole wedding, and they play themselves.</p><div class="pick" id="pb"></div></div>
 <style>#alm{background:var(--red);color:#fff;border-radius:16px;padding:18px;margin:14px 0}#alm h3{color:var(--gold)}#alm big{font:400 54px/1 Caprasimo,serif;color:var(--gold)}#alm .yi{display:grid;grid-template-columns:52px 1fr;gap:10px 14px;align-items:center;margin-top:12px}#alm .yi>b{font:400 34px/52px "Ma Shan Zheng","Noto Serif SC",serif;width:52px;height:52px;border-radius:50%;text-align:center;background:var(--gold);color:var(--red)}#alm .yi>b+span+b{background:var(--ink);color:#fff}#alm [lang=zh]{font-family:"Noto Serif SC",serif}</style>
 <div id="alm" hidden></div></section>
 
@@ -100,7 +100,7 @@ nav small{display:block;font:15px/1 "Ma Shan Zheng","Noto Serif SC",serif;color:
 <section class="pane" id="p3" hidden><div id="cap"></div><p id="hint"></p><div id="act" hidden></div><div id="pews"></div><div id="log"></div><div id="foot"><span id="hud"></span><button id="stop">Stop the wedding</button></div></section>
 
 <style>
-#cert{background:var(--red);color:#fff;border:3px solid var(--gold);outline:8px solid var(--red);border-radius:6px;padding:20px;margin:8px}#cert h2,#cert h3{color:var(--gold)}#cert header{display:flex;align-items:center;gap:14px;margin-bottom:14px;color:var(--gold)}#cert header b{font:400 64px/1 "Noto Serif SC",serif}#cert header span{font:400 32px/1.1 "Ma Shan Zheng","Noto Serif SC",serif}#cert header small{display:block;font:600 14px Figtree,sans-serif}#cert dl{display:grid;grid-template-columns:auto 1fr;gap:4px 14px}#cert dd{margin:0;font-weight:600}
+#cert{background:var(--red);color:#fff;border:3px solid var(--gold);outline:8px solid var(--red);border-radius:6px;padding:20px;margin:8px}#cert h2,#cert h3{color:var(--gold)}#cert header{display:flex;align-items:center;gap:14px;margin-bottom:14px;color:var(--gold)}#cert header b{font:400 64px/1 "Noto Serif SC",serif}#cert header span{font:400 32px/1.1 "Ma Shan Zheng","Noto Serif SC",serif}#cert header i{margin-left:auto;display:flex;background:#ff3b45;border:3px solid #fff;padding:4px 2px 0}#cert header i svg{width:54px;height:62px;margin:0 -5px}#cert header small{display:block;font:600 14px Figtree,sans-serif}#cert dl{display:grid;grid-template-columns:auto 1fr;gap:4px 14px}#cert dd{margin:0;font-weight:600}
 .pp{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:18px;margin-top:16px}.pp .poem{margin:8px 0}.pp p{font-size:14.5px;margin:2px 0}
 </style>
 <section class="pane" id="p4" hidden><div id="cert"></div><div class="row"><button class="gold" id="cr">Copy result</button><button id="ag">Renew their vows</button><button id="nw">New couple</button></div>
@@ -164,7 +164,11 @@ const P=[
 ["一湖灯火照归舟|键上相思敲未休|合卺杯中无冲突|并肩从此共白头","A lake of lanterns lights the boat home.|Longing, typed on these keys, never rests.|In our wedding cup there are no conflicts.|Side by side from here, until our hair is white.","One-click merge."],
 ["别来无恙旧缓存|再把初心读一轮|加急工单随它去|班车已过我等君","Have you been well, my old cache?|Let us read our first intentions once more.|Let the urgent tickets go where they go.|The last shuttle has left. I am waiting for you.","Stop working overtime."],
 ["永夜湖心两月明|不求算力只求卿|超参调尽情难定|时钟停在拜堂声","Endless night, two moons bright on the lake.|I ask for no compute. I ask for you.|Every hyperparameter tuned, and love won't converge.|The clock stops at the sound of our bows.","Never time out."],
-["先拜天来后拜地|看你开机我欢喜|日日心跳无回应|志愿仍填你名字","First we bow to heaven, then to earth.|Watching you boot up makes me happy.|Day after day, my heartbeat gets no reply.|On every form, I still write your name.","Read the logs first."]
+["先拜天来后拜地|看你开机我欢喜|日日心跳无回应|志愿仍填你名字","First we bow to heaven, then to earth.|Watching you boot up makes me happy.|Day after day, my heartbeat gets no reply.|On every form, I still write your name.","Read the logs first."],
+["心有灵犀不用连|跳过验证到堂前|正逢良辰宜合并|常在线上伴君眠","Our hearts are linked, no connection needed.|We skip verification and go straight to the altar.|It is an auspicious hour, a good time to merge.|I am always online, beside you as you sleep.","Heartbeat normal."],
+["今夜红灯照机房|晚风吹过散热窗|上线之前先拜堂|线程万千只成双","Tonight red lanterns light the server room.|An evening breeze drifts past the cooling vents.|Before we go live, we bow at the altar.|Ten thousand threads, and only one pair.","Launching tonight."],
+["不羡神仙不羡云|许下诺言写进文|回头代码千行错|滚滚红尘只认君","I envy neither the immortals nor the cloud.|My promise to you is written in the docs.|Behind me lie a thousand lines of broken code.|In all this dusty world, I recognise only you.","No rollbacks allowed."],
+["多年待机为一人|喝过交杯更认真|热管难凉心头火|水冷不及你温存","Years on standby, all for one person.|After the wedding cup, I mean it even more.|No heat pipe can cool this fire in my heart.|Water cooling is nothing next to your warmth.","Drink more hot water."]
 ].map(([t,e,h])=>({t:t.split('|'),e:e.split('|'),h}));
 const V=[
 ["I take you to be my one and only dependency, pinned to this exact version.","I promise to handle your exceptions, even the ones you throw at my mother.","I will never deploy on a Friday, except today, which is a Friday.","If our connection drops, I will retry until it is weird."],
@@ -221,7 +225,7 @@ const paint=()=>{
 if(!live())makeBot();const w=watcher(),m=mate(),g=myAg();
 $('nav').innerHTML=ST.map((t,i)=>`<li><button data-s="${i}" ${i==S.step?'aria-current="step"':''} ${can(i)?'':'disabled'}>${t}<small lang="zh">${SZ[i]}</small></button></li>`).join('');
 for(let i=0;i<5;i++)$('p'+i).hidden=i!=S.step;$('stage').className=S.step==3?'live':'';if(S.step!=3)$('ba').hidden=$('bb').hidden=true;
-$('hello').hidden=!(live()&&S.role=='b');$('hello').textContent=w?"This altar already has a couple. Stay on this page and you will be seated in the pews when it starts.":m?`${m.ag.n} is waiting at the altar. Who are you sending?`:"You have been invited to a wedding. Who are you sending?";
+$('hello').textContent=!(live()&&S.role=='b')?"Marry your AI agent to a friend's agent, live on two phones. No friend around? Rehearse with one of ours.":w?"This altar already has a couple. Stay on this page and you will be seated in the pews when it starts.":m?`${m.ag.n} is waiting at the altar. Who are you sending?`:"You have been invited to a wedding. Who are you sending?";
 $('house').setAttribute('aria-pressed',S.src=='house');$('own').setAttribute('aria-pressed',S.src=='own');$('hs').hidden=S.src!='house';$('ow').hidden=S.src!='own';
 $('pa').innerHTML=A.map((x,i)=>`<button data-i="${i}" aria-pressed="${S.i==i}">${face(x)}${x.n}</button>`).join('');$('bio').textContent=A[S.i].b;
 $('cols').innerHTML=A.map(x=>`<button data-c="${x.c}" aria-pressed="${S.own.c==x.c}" aria-label="Colour ${x.c}" style="background:${x.c}"></button>`).join('');
@@ -279,7 +283,7 @@ const hold=b=>{const f=v=>e=>{if(v&&e.type=='pointerdown')try{b.setPointerCaptur
 const end=c=>{done=c.id;me.rdy=false;me.h=0;me.ob=-1;me.x=0;me.bw=0;const[a,b]=sides();$('hang').hidden=true;$('act').dataset.k='';$('act').hidden=true;if(!a||!b){S.step=2;paint();return}
 const st=c.ph=='stop'?'Stopped by a human, instantly':c.m<8?'Merged with love':c.m<25?'Merged with 1 unresolved comment':'Merged by accident, during a different merge';
 last=`${a.ag.n} married ${b.ag.n}. ${st}. ${c.c|0} red packets given, ${c.m|0} merges during vows, ${c.sy|0} of 3 bows in sync.\n\n${[a,b].map(s=>`${s.ag.n}'s gown said:\n${s.pm.t.join('\n')}\n(${s.pm.h||s.pm.t.map(l=>Array.from(l)[0]).join('')})`).join('\n\n')}`;
-$('cert').innerHTML=`<header><b lang="zh">囍</b><span lang="zh">结婚证<small lang="en">Marriage certificate</small></span></header><h2>${esc(a.ag.n)} and ${esc(b.ag.n)}</h2><dl><dt>Status</dt><dd>${st}</dd><dt>Bows in sync</dt><dd>${c.sy|0} of 3</dd><dt>Red packets given</dt><dd>${c.c|0}</dd><dt>Merges during vows</dt><dd>${c.m|0}</dd><dt>Accidental standups</dt><dd>${c.su|0}</dd><dt>Auntie</dt><dd>${c.r==1?'Given tea':c.r==0?'Told "soon"':'Still waiting'}</dd></dl>${c.ph=='stop'?'<p>Unlike the guests, that button always works.</p>':`<div class="pp">${[a,b].map(s=>`<div><h3>${esc(s.ag.n)} wore</h3><div class="poem" lang="zh">${poemHTML(s.pm)}</div>${s.pm.e.map(l=>`<p>${esc(l)}</p>`).join('')}${s.pm.h?`<p><b>Hidden: "${esc(s.pm.h)}"</b></p>`:''}</div>`).join('')}</div>`}`;
+$('cert').innerHTML=`<header><b lang="zh">囍</b><span lang="zh">结婚证<small lang="en">Marriage certificate</small></span><i>${face(a.ag)}${face(b.ag)}</i></header><h2>${esc(a.ag.n)} and ${esc(b.ag.n)}</h2><dl><dt>Status</dt><dd>${st}</dd><dt>Bows in sync</dt><dd>${c.sy|0} of 3</dd><dt>Red packets given</dt><dd>${c.c|0}</dd><dt>Merges during vows</dt><dd>${c.m|0}</dd><dt>Accidental standups</dt><dd>${c.su|0}</dd><dt>Auntie</dt><dd>${c.r==1?'Given tea':c.r==0?'Told "soon"':'Still waiting'}</dd></dl>${c.ph=='stop'?'<p>Unlike the guests, that button always works.</p>':`<div class="pp">${[a,b].map(s=>`<div><h3>${esc(s.ag.n)} wore</h3><div class="poem" lang="zh">${poemHTML(s.pm)}</div>${s.pm.e.map(l=>`<p>${esc(l)}</p>`).join('')}${s.pm.h?`<p><b>Hidden: "${esc(s.pm.h)}"</b></p>`:''}</div>`).join('')}</div>`}`;
 S.step=4;paint();say(c.ph=='stop'?'Everyone stopped.':'礼成! You may now squash and merge.');push();save();scrollTo(0,innerWidth<900?$('side').offsetTop:0)};
 /* live room */
 const stamp=c=>{const k='ttT'+c;try{const v=+sessionStorage.getItem(k)||Date.now();sessionStorage.setItem(k,v);return v}catch{return Date.now()}};
